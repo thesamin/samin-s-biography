@@ -1,0 +1,249 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Samin Yasar | Admin Panel</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d19;color:#f1f5ff;font-family:Arial,sans-serif;padding:20px}
+.wrap{max-width:850px;margin:35px auto}
+.card{background:#101a2c;border:1px solid #23334d;border-radius:16px;padding:24px;margin-bottom:20px}
+h1,h2{margin-top:0}
+p{color:#91a2bd}
+input,textarea,select{width:100%;padding:13px;margin:8px 0 15px;background:#080d19;color:white;border:1px solid #33445f;border-radius:9px;font:inherit}
+textarea{min-height:130px;resize:vertical}
+button{padding:12px 18px;background:#3985ff;color:white;border:0;border-radius:9px;font-weight:bold;cursor:pointer;margin:4px}
+button.danger{background:#b83245}
+button.secondary{background:#263955}
+.post{border:1px solid #33445f;padding:15px;border-radius:10px;margin-top:12px;overflow-wrap:anywhere}
+.post small{color:#91a2bd}
+.hidden{display:none}
+#status{padding:10px;color:#93c5fd;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🔐 Samin Yasar Admin</h1>
+  <p>Manage your website publications.</p>
+
+  <section class="card" id="loginBox">
+    <h2>Admin Login</h2>
+    <form id="loginForm">
+      <label>Email</label>
+      <input id="email" type="email" value="yasarsamin249@gmail.com" required>
+      <label>Password</label>
+      <input id="password" type="password" placeholder="Your Supabase password" required>
+      <button type="submit">Login</button>
+    </form>
+  </section>
+
+  <section class="hidden" id="dashboard">
+    <div class="card">
+      <h2>Welcome, Samin!</h2>
+      <p id="account"></p>
+      <button class="secondary" id="logout">Logout</button>
+    </div>
+
+    <div class="card">
+      <h2 id="formHeading">Add New Publication</h2>
+      <form id="postForm">
+        <label>Publication Title</label>
+        <input id="title" required maxlength="200" placeholder="Enter title">
+
+        <label>Category</label>
+        <select id="category" required>
+          <option>Important Notices</option>
+          <option>Writings</option>
+          <option>Important Links</option>
+          <option>Photo Gallery</option>
+          <option>Public Information</option>
+          <option>Other Contents</option>
+        </select>
+
+        <label>Content Type</label>
+        <select id="type">
+          <option value="text">Text</option>
+          <option value="link">Link</option>
+          <option value="image">Image URL</option>
+        </select>
+
+        <label>Content / URL</label>
+        <textarea id="content" required placeholder="Write content or paste a public image/link URL"></textarea>
+
+        <button type="submit" id="saveButton">Publish</button>
+        <button type="button" class="secondary hidden" id="cancelEdit">Cancel Edit</button>
+      </form>
+      <div id="status" role="status"></div>
+    </div>
+
+    <div class="card">
+      <h2>All Publications</h2>
+      <button class="secondary" id="refresh">Refresh</button>
+      <div id="postList">Loading...</div>
+    </div>
+  </section>
+</div>
+
+<script>
+const SUPABASE_URL = "https://eetvicbdbzqxddzucglh.supabase.co";
+const SUPABASE_KEY = "sb_publishable_5aadcrWwtZYpJQIc2gK17w_xUgpwi5P";
+const ADMIN_EMAIL = "yasarsamin249@gmail.com";
+
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const $ = id => document.getElementById(id);
+let editingId = null;
+
+function status(message){
+  $("status").textContent = message;
+}
+
+function showDashboard(user){
+  $("loginBox").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+  $("account").textContent = user.email;
+  loadPosts();
+}
+
+async function checkSession(){
+  const {data,error} = await db.auth.getSession();
+  if(error){status(error.message);return;}
+  const user = data.session?.user;
+  if(user && user.email?.toLowerCase() === ADMIN_EMAIL){
+    showDashboard(user);
+  }else if(user){
+    await db.auth.signOut();
+    status("This account is not authorized as admin.");
+  }
+}
+checkSession();
+
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const email = $("email").value.trim().toLowerCase();
+  const password = $("password").value;
+  if(email !== ADMIN_EMAIL){
+    alert("This email is not authorized.");
+    return;
+  }
+  status("Signing in...");
+  const {data,error} = await db.auth.signInWithPassword({email,password});
+  if(error){status(error.message);return;}
+  if(data.user?.email?.toLowerCase() !== ADMIN_EMAIL){
+    await db.auth.signOut();
+    status("Unauthorized account.");
+    return;
+  }
+  status("Login successful.");
+  showDashboard(data.user);
+});
+
+$("logout").addEventListener("click",async()=>{
+  await db.auth.signOut();
+  location.reload();
+});
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+async function loadPosts(){
+  $("postList").textContent = "Loading...";
+  const {data,error} = await db.from("posts").select("*").order("created_at",{ascending:false});
+  if(error){
+    $("postList").textContent = "Could not load posts: "+error.message;
+    return;
+  }
+  if(!data.length){
+    $("postList").textContent = "No publications yet.";
+    return;
+  }
+  $("postList").innerHTML = data.map(p=>`
+    <div class="post">
+      <h3>${escapeHTML(p.title)}</h3>
+      <small>${escapeHTML(p.category)} · ${escapeHTML(p.type)}</small>
+      <p>${escapeHTML(p.content)}</p>
+      <button onclick="editPost('${encodeURIComponent(String(p.id))}')">Edit</button>
+      <button class="danger" onclick="deletePost('${encodeURIComponent(String(p.id))}')">Delete</button>
+    </div>
+  `).join("");
+}
+
+$("postForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const title = $("title").value.trim();
+  const category = $("category").value;
+  const type = $("type").value;
+  const content = $("content").value.trim();
+  if(!title || !content)return;
+
+  const record = {
+    title,category,type,content,
+    created_at:new Date().toISOString()
+  };
+
+  $("saveButton").disabled = true;
+  status("Saving...");
+
+  let result;
+  if(editingId !== null){
+    delete record.created_at;
+    result = await db.from("posts").update(record).eq("id",editingId);
+  }else{
+    result = await db.from("posts").insert(record);
+  }
+
+  $("saveButton").disabled = false;
+
+  if(result.error){
+    status("Error: "+result.error.message);
+    return;
+  }
+
+  status(editingId !== null ? "Publication updated!" : "Publication added!");
+  resetForm();
+  await loadPosts();
+});
+
+async function editPost(encodedId){
+  const id = decodeURIComponent(encodedId);
+  const {data,error} = await db.from("posts").select("*").eq("id",id).single();
+  if(error){status(error.message);return;}
+  $("title").value = data.title || "";
+  $("category").value = data.category || "Other Contents";
+  $("type").value = data.type || "text";
+  $("content").value = data.content || "";
+  editingId = data.id;
+  $("formHeading").textContent = "Edit Publication";
+  $("saveButton").textContent = "Update Publication";
+  $("cancelEdit").classList.remove("hidden");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+async function deletePost(encodedId){
+  if(!confirm("Are you sure you want to delete this publication?"))return;
+  const id = decodeURIComponent(encodedId);
+  const {error} = await db.from("posts").delete().eq("id",id);
+  if(error){status("Delete failed: "+error.message);return;}
+  status("Publication deleted.");
+  await loadPosts();
+}
+
+function resetForm(){
+  $("postForm").reset();
+  editingId = null;
+  $("formHeading").textContent = "Add New Publication";
+  $("saveButton").textContent = "Publish";
+  $("cancelEdit").classList.add("hidden");
+}
+
+$("cancelEdit").addEventListener("click",resetForm);
+$("refresh").addEventListener("click",loadPosts);
+</script>
+</body>
+</html>
