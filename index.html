@@ -3,328 +3,262 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080d19">
 <title>Samin Yasar | Official Website</title>
 <meta name="description" content="Official personal website of Samin Yasar. Biography, writings, publications and important links.">
-
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
- --bg:#080d19;--surface:#101a2c;--surface2:#14233b;
- --blue:#3985ff;--cyan:#60c8ff;--text:#f1f5ff;
- --muted:#91a2bd;--border:#23334d;
+--bg:#080d19;--surface:#101a2c;--surface2:#14233b;
+--blue:#3985ff;--cyan:#60c8ff;--text:#f1f5ff;
+--muted:#91a2bd;--border:#23334d;
 }
 html{scroll-behavior:smooth}
-body{
- background:var(--bg);color:var(--text);
- font-family:Inter,Arial,sans-serif;line-height:1.7;
-}
+body{background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif;line-height:1.7}
 a{color:inherit;text-decoration:none}
 button{font:inherit;cursor:pointer}
-header{
- position:sticky;top:0;z-index:10;
- background:rgba(8,13,25,.92);
- backdrop-filter:blur(18px);
- border-bottom:1px solid var(--border);
-}
-.nav{
- max-width:1150px;margin:auto;padding:17px 22px;
- display:flex;justify-content:space-between;align-items:center;
-}
+header{position:sticky;top:0;z-index:10;background:rgba(8,13,25,.92);backdrop-filter:blur(18px);border-bottom:1px solid var(--border)}
+.nav{max-width:1150px;margin:auto;padding:17px 22px;display:flex;justify-content:space-between;align-items:center}
 .logo{font-weight:900;font-size:21px;letter-spacing:-1px}
 .logo span{color:var(--blue)}
 .navlinks{display:flex;gap:24px;align-items:center}
 .navlinks a{font-size:13px;color:var(--muted)}
 .navlinks a:hover{color:white}
-.btn{
- display:inline-block;padding:12px 21px;border-radius:10px;
- background:linear-gradient(120deg,#2563eb,#3985ff);
- color:white;font-weight:700;border:0;
- box-shadow:0 8px 25px #2563eb30;
- transition:.25s;
-}
+.btn{display:inline-block;padding:12px 21px;border-radius:10px;background:linear-gradient(120deg,#2563eb,#3985ff);color:white;font-weight:700;border:0;box-shadow:0 8px 25px #2563eb30;transition:.25s}
 .btn:hover{transform:translateY(-3px)}
-.hero{
- max-width:1100px;margin:auto;padding:105px 22px 85px;
- text-align:center;position:relative;
-}
-.glow{
- position:absolute;width:300px;height:300px;
- background:#2563eb22;filter:blur(100px);
- top:30px;left:50%;transform:translateX(-50%);
- pointer-events:none;
-}
-.avatar{
- width:105px;height:105px;border-radius:32px;
- display:grid;place-items:center;margin:0 auto 25px;
- background:linear-gradient(140deg,#193e75,#0c1a32);
- border:1px solid #3985ff66;font-size:48px;
- box-shadow:0 0 45px #2563eb35;
- position:relative;
-}
-.tag{
- display:inline-block;padding:6px 13px;border-radius:30px;
- border:1px solid #3985ff55;background:#142747;
- color:#86b9ff;font-size:12px;font-weight:700;
- margin-bottom:20px;
-}
-h1{font-size:clamp(38px,7vw,68px);line-height:1.12;
- letter-spacing:-3px;font-weight:900;position:relative}
-h1 span{
- background:linear-gradient(90deg,#60a5fa,#60c8ff);
- -webkit-background-clip:text;background-clip:text;color:transparent;
-}
+.btn-outline{display:inline-block;padding:11px 20px;border-radius:10px;border:1px solid var(--border);color:white;font-weight:600}
+.hero{max-width:1100px;margin:auto;padding:105px 22px 85px;text-align:center;position:relative}
+.glow{position:absolute;width:300px;height:300px;background:#2563eb22;filter:blur(100px);top:30px;left:50%;transform:translateX(-50%);pointer-events:none}
+.avatar{width:105px;height:105px;border-radius:32px;display:grid;place-items:center;margin:0 auto 25px;background:linear-gradient(140deg,#193e75,#0c1a32);border:1px solid #3985ff66;font-size:48px;box-shadow:0 0 45px #2563eb35;position:relative}
+.tag{display:inline-block;padding:6px 13px;border-radius:30px;border:1px solid #3985ff55;background:#142747;color:#86b9ff;font-size:12px;font-weight:700;margin-bottom:20px}
+h1{font-size:clamp(38px,7vw,68px);line-height:1.12;letter-spacing:-3px;font-weight:900;position:relative}
+h1 span{background:linear-gradient(90deg,#60a5fa,#60c8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero p{color:var(--muted);max-width:570px;margin:20px auto 27px}
 .hero-buttons{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.btn-outline{
- display:inline-block;padding:11px 20px;border-radius:10px;
- border:1px solid var(--border);color:white;font-weight:600;
-}
 .container{max-width:1100px;margin:auto;padding:35px 22px}
 .section-head{margin-bottom:27px}
-.eyebrow{color:var(--blue);font-size:12px;font-weight:800;
- letter-spacing:2px;text-transform:uppercase}
+.eyebrow{color:var(--blue);font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
 h2{font-size:27px;letter-spacing:-1px;margin-top:5px}
 .muted{color:var(--muted)}
-.grid{
- display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
- gap:17px;
-}
-.card{
- background:linear-gradient(145deg,var(--surface),#0e1727);
- border:1px solid var(--border);border-radius:17px;
- padding:25px;transition:.25s;
-}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:17px}
+.card{background:linear-gradient(145deg,var(--surface),#0e1727);border:1px solid var(--border);border-radius:17px;padding:25px;transition:.25s}
 .card:hover{transform:translateY(-5px);border-color:#3985ff88}
-.icon{
- width:47px;height:47px;border-radius:13px;
- display:grid;place-items:center;background:#1a3154;
- font-size:23px;margin-bottom:17px;
-}
+.icon{width:47px;height:47px;border-radius:13px;display:grid;place-items:center;background:#1a3154;font-size:23px;margin-bottom:17px}
 .card h3{font-size:17px;margin-bottom:7px}
 .card p{font-size:13px;color:var(--muted)}
-.about{
- display:grid;grid-template-columns:1fr 1fr;gap:35px;
- align-items:center;
-}
-.about-box{
- background:linear-gradient(145deg,#14294a,#101a2c);
- border:1px solid var(--border);border-radius:20px;padding:30px;
-}
+.about{display:grid;grid-template-columns:1fr 1fr;gap:35px;align-items:center}
+.about-box{background:linear-gradient(145deg,#14294a,#101a2c);border:1px solid var(--border);border-radius:20px;padding:30px}
 .about-box p{color:var(--muted);font-size:14px}
-.stat{
- display:grid;grid-template-columns:repeat(2,1fr);
- gap:12px;margin-top:22px;
-}
-.stat div{background:#0b1527;border:1px solid var(--border);
- padding:15px;border-radius:12px}
+.stat{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:22px}
+.stat div{background:#0b1527;border:1px solid var(--border);padding:15px;border-radius:12px}
 .stat strong{display:block;color:#72b5ff;font-size:20px}
 .stat small{color:var(--muted)}
-.search{
- width:100%;padding:15px 17px;border-radius:11px;
- border:1px solid var(--border);background:var(--surface);
- color:white;outline:none;margin-bottom:20px;
-}
+.search{width:100%;padding:15px 17px;border-radius:11px;border:1px solid var(--border);background:var(--surface);color:white;outline:none;margin-bottom:20px}
 .search:focus{border-color:var(--blue)}
-.post{
- padding:22px;background:var(--surface);
- border:1px solid var(--border);border-radius:15px;margin-bottom:13px;
-}
+.post{padding:22px;background:var(--surface);border:1px solid var(--border);border-radius:15px;margin-bottom:13px;overflow-wrap:anywhere}
 .post h3{color:#91c5ff;margin-bottom:7px}
 .post small{color:var(--muted)}
 .post p{white-space:pre-wrap;margin-top:12px;font-size:14px}
-.post img{max-width:100%;border-radius:10px;margin-top:12px}
+.post img{max-width:100%;max-height:600px;object-fit:contain;border-radius:10px;margin-top:12px}
 .post a{color:#60a5fa}
 .empty{color:var(--muted);padding:20px 0}
-.contact{
- background:linear-gradient(135deg,#142b50,#101a2c);
- border:1px solid #284875;border-radius:20px;
- padding:40px;text-align:center;
-}
-footer{
- border-top:1px solid var(--border);margin-top:65px;
- padding:30px 20px;text-align:center;color:var(--muted);
- font-size:12px;
-}
+.contact{background:linear-gradient(135deg,#142b50,#101a2c);border:1px solid #284875;border-radius:20px;padding:40px;text-align:center}
+footer{border-top:1px solid var(--border);margin-top:65px;padding:30px 20px;text-align:center;color:var(--muted);font-size:12px}
 #content{scroll-margin-top:90px}
 @media(max-width:650px){
- .navlinks{gap:12px}
- .navlinks a{font-size:11px}
- .nav{padding:14px}
- .logo{font-size:17px}
- .hero{padding:75px 18px 60px}
- h1{letter-spacing:-2px}
- .about{grid-template-columns:1fr}
- .contact{padding:28px 17px}
+.navlinks{gap:12px}.navlinks a{font-size:11px}
+.nav{padding:14px}.logo{font-size:17px}
+.hero{padding:75px 18px 60px}
+h1{letter-spacing:-2px}.about{grid-template-columns:1fr}
+.contact{padding:28px 17px}
 }
 </style>
 </head>
-
 <body>
 
 <header>
- <nav class="nav">
-  <a href="#" class="logo">SAMIN<span>.</span></a>
-  <div class="navlinks">
-   <a href="#home">Home</a>
-   <a href="#about">About</a>
-   <a href="#explore">Explore</a>
-   <a href="#content">Publications</a>
-  </div>
- </nav>
+<nav class="nav">
+<a href="#" class="logo">SAMIN<span>.</span></a>
+<div class="navlinks">
+<a href="#home">Home</a>
+<a href="#about">About</a>
+<a href="#explore">Explore</a>
+<a href="#content">Publications</a>
+</div>
+</nav>
 </header>
 
 <main>
 <section class="hero" id="home">
- <div class="glow"></div>
- <div class="avatar">👤</div>
- <div class="tag">✦ OFFICIAL PERSONAL WEBSITE</div>
- <h1>HELLO, I'M<br><span>SAMIN YASAR</span></h1>
- <p>
-  Welcome to my personal digital space.
-  Explore my biography, writings, important links,
-  photographs and other publications.
- </p>
- <div class="hero-buttons">
-  <a href="#about" class="btn">Discover More ↗</a>
-  <a href="#content" class="btn-outline">Explore Publications</a>
- </div>
- <p>📍 Joydebpur, Gazipur, Bangladesh</p>
+<div class="glow"></div>
+<div class="avatar">👤</div>
+<div class="tag">✦ OFFICIAL PERSONAL WEBSITE</div>
+<h1>HELLO, I'M<br><span>SAMIN YASAR</span></h1>
+<p>Welcome to my personal digital space. Explore my biography, writings, important links, photographs and other publications.</p>
+<div class="hero-buttons">
+<a href="#about" class="btn">Discover More ↗</a>
+<a href="#content" class="btn-outline">Explore Publications</a>
+</div>
+<p>📍 Joydebpur, Gazipur, Bangladesh</p>
 </section>
 
 <section class="container" id="about">
- <div class="about">
-  <div>
-   <div class="section-head">
-    <div class="eyebrow">GET TO KNOW ME</div>
-    <h2>About Me</h2>
-   </div>
-   <p class="muted">
-    I'm Samin Yasar. Welcome to my official personal website.
-    This platform is where I share my thoughts, writings,
-    important information and personal collections.
-   </p>
-  </div>
-  <div class="about-box">
-   <h3>👋 Samin Yasar</h3>
-   <p>Personal Website & Digital Portfolio</p>
-   <div class="stat">
-    <div><strong>06</strong><small>Content Categories</small></div>
-    <div><strong>2026</strong><small>Website Edition</small></div>
-   </div>
-  </div>
- </div>
+<div class="about">
+<div>
+<div class="section-head">
+<div class="eyebrow">GET TO KNOW ME</div>
+<h2>About Me</h2>
+</div>
+<p class="muted">I'm Samin Yasar. Welcome to my official personal website. This platform is where I share my thoughts, writings, important information and personal collections.</p>
+</div>
+<div class="about-box">
+<h3>👋 Samin Yasar</h3>
+<p>Personal Website & Digital Portfolio</p>
+<div class="stat">
+<div><strong>06</strong><small>Content Categories</small></div>
+<div><strong>2026</strong><small>Website Edition</small></div>
+</div>
+</div>
+</div>
 </section>
 
 <section class="container" id="explore">
- <div class="section-head">
-  <div class="eyebrow">DISCOVER</div>
-  <h2>Explore My Website</h2>
-  <p class="muted">Browse different sections of my website.</p>
- </div>
- <div class="grid" id="categories"></div>
+<div class="section-head">
+<div class="eyebrow">DISCOVER</div>
+<h2>Explore My Website</h2>
+<p class="muted">Browse different sections of my website.</p>
+</div>
+<div class="grid" id="categories"></div>
 </section>
 
 <section class="container" id="content">
- <div class="section-head">
-  <div class="eyebrow">LATEST UPDATES</div>
-  <h2>Publications & Updates</h2>
-  <p class="muted">Explore the latest published content.</p>
- </div>
- <input class="search" id="search" placeholder="🔍 Search publications..." oninput="renderPosts()">
- <div id="posts"></div>
+<div class="section-head">
+<div class="eyebrow">LATEST UPDATES</div>
+<h2>Publications & Updates</h2>
+<p class="muted">Explore the latest published content.</p>
+</div>
+<input class="search" id="search" placeholder="🔍 Search publications...">
+<div id="posts"><p class="empty">Loading publications...</p></div>
 </section>
 
 <section class="container">
- <div class="contact">
-  <div class="eyebrow">STAY CONNECTED</div>
-  <h2>Thanks for Visiting!</h2>
-  <p class="muted">Thank you for exploring my personal website.</p>
-  <a class="btn" href="#home" style="margin-top:20px">Back to Top ↑</a>
- </div>
+<div class="contact">
+<div class="eyebrow">STAY CONNECTED</div>
+<h2>Thanks for Visiting!</h2>
+<p class="muted">Thank you for exploring my personal website.</p>
+<a class="btn" href="#home" style="margin-top:20px">Back to Top ↑</a>
+</div>
 </section>
 </main>
 
 <footer>
- © <span id="year"></span> Samin Yasar. All Rights Reserved.
- <p>Designed with passion. Built for the future.</p>
+© <span id="year"></span> Samin Yasar. All Rights Reserved.
+<p>Designed with passion. Built for the future.</p>
 </footer>
 
 <script>
+const SUPABASE_URL="https://eetvicbdbzqxddzucglh.supabase.co";
+const SUPABASE_KEY="sb_publishable_5aadcrWwtZYpJQIc2gK17w_xUgpwi5P";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
 const sections=[
- ["Important Notices","📢"],
- ["Writings","📝"],
- ["Important Links","🔗"],
- ["Photo Gallery","🖼️"],
- ["Public Information","🌐"],
- ["Other Contents","📁"]
+["Important Notices","📢"],
+["Writings","📝"],
+["Important Links","🔗"],
+["Photo Gallery","🖼️"],
+["Public Information","🌐"],
+["Other Contents","📁"]
 ];
 
-function escapeHTML(value){
- return String(value).replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
-}
-
 let posts=[];
-try{
- posts=JSON.parse(localStorage.getItem("samin_posts")||"[]");
- if(!Array.isArray(posts))posts=[];
-}catch(e){posts=[];}
-
-function renderCategories(){
- document.getElementById("categories").innerHTML=
- sections.map((s,i)=>`
- <a href="#content" class="card" onclick="filterCategory(${i})">
-  <div class="icon">${s[1]}</div>
-  <h3>${s[0]}</h3>
-  <p>Explore publications →</p>
- </a>`).join("");
-}
-
 let selectedCategory=null;
 
-function filterCategory(i){
- selectedCategory=sections[i][0];
- renderPosts();
+function escapeHTML(value){
+return String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+function safeURL(value){
+try{
+const u=new URL(value);
+return ["http:","https:"].includes(u.protocol)?u.href:null;
+}catch(e){return null;}
+}
+
+function renderCategories(){
+document.getElementById("categories").innerHTML=sections.map((s,i)=>`
+<a href="#content" class="card" data-category="${i}">
+<div class="icon">${s[1]}</div>
+<h3>${s[0]}</h3>
+<p>Explore publications →</p>
+</a>`).join("");
+
+document.querySelectorAll("[data-category]").forEach(el=>{
+el.addEventListener("click",()=>{
+selectedCategory=sections[Number(el.dataset.category)][0];
+renderPosts();
+});
+});
 }
 
 function renderPosts(){
- const q=document.getElementById("search").value.toLowerCase().trim();
- const found=posts.filter(p=>{
-  const matches=(p.title+" "+p.content+" "+p.category).toLowerCase().includes(q);
-  return matches&&(!selectedCategory||p.category===selectedCategory);
- }).slice().reverse();
+const q=document.getElementById("search").value.toLowerCase().trim();
 
- document.getElementById("posts").innerHTML=found.map(p=>{
-  let content="";
-  if(p.type==="link"){
-   const url=p.content.trim();
-   content=/^https?:\/\//i.test(url)
-    ?`<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">Open Link ↗</a>`
-    :escapeHTML(url);
-  }else if(p.type==="image"){
-   const url=p.content.trim();
-   content=/^https?:\/\//i.test(url)
-    ?`<img src="${escapeHTML(url)}" alt="${escapeHTML(p.title)}">`:"";
-  }else{
-   content=`<p>${escapeHTML(p.content)}</p>`;
-  }
-  return `<article class="post">
-   <h3>${escapeHTML(p.title)}</h3>
-   <small>${escapeHTML(p.category)} · ${escapeHTML(p.date||"")}</small>
-   ${content}
-  </article>`;
- }).join("")||'<p class="empty">No publications available yet.</p>';
+const found=posts.filter(p=>{
+const searchable=[p.title,p.content,p.category].join(" ").toLowerCase();
+return searchable.includes(q)&&(!selectedCategory||p.category===selectedCategory);
+});
+
+document.getElementById("posts").innerHTML=found.map(p=>{
+let content="";
+if(p.type==="link"){
+const url=safeURL(p.content.trim());
+content=url?`<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">Open Link ↗</a>`:`<p>${escapeHTML(p.content)}</p>`;
+}else if(p.type==="image"){
+const url=safeURL(p.content.trim());
+content=url?`<img src="${escapeHTML(url)}" alt="${escapeHTML(p.title)}" loading="lazy">`:`<p>Image unavailable</p>`;
+}else{
+content=`<p>${escapeHTML(p.content)}</p>`;
+}
+const date=p.created_at||p["created at"]||p.date||"";
+return `<article class="post">
+<h3>${escapeHTML(p.title)}</h3>
+<small>${escapeHTML(p.category)} · ${escapeHTML(date)}</small>
+${content}
+</article>`;
+}).join("")||'<p class="empty">No publications available yet.</p>';
 }
 
-document.getElementById("year").textContent=new Date().getFullYear();
-renderCategories();
-renderPosts();
-</script>
+async function loadPosts(){
+const container=document.getElementById("posts");
+container.innerHTML='<p class="empty">Loading publications...</p>';
 
+const {data,error}=await db.from("posts").select("*");
+
+if(error){
+container.innerHTML='<p class="empty">Could not load publications. Please try again later.</p>';
+console.error("Supabase error:",error.message);
+return;
+}
+
+posts=(data||[]).slice().sort((a,b)=>{
+const da=Date.parse(a.created_at||a["created at"]||a.date||"")||0;
+const dbb=Date.parse(b.created_at||b["created at"]||b.date||"")||0;
+return dbb-da;
+});
+renderPosts();
+}
+
+document.getElementById("search").addEventListener("input",renderPosts);
+document.getElementById("year").textContent=new Date().getFullYear();
+
+renderCategories();
+loadPosts();
+</script>
 </body>
 </html>
